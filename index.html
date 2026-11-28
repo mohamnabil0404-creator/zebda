@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>عجلة هدايا زبده</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+<style>
+/* Layout (Zebda butter identity): the page itself is what the QR opens — a phone-first numbered wheel that lands on a gift. #qr shows the poster with the QR to print or put on a screen. */
+:root{
+  /* Zebda butter palette: cream ground, butter yellow, deep toast brown, warm orange */
+  --bg:#fff7e3; --surface:#ffffff; --ink:#3d2812; --muted:#7a6248; --line:#efdcb4;
+  --brown:#5b3a17; --teal:#5b3a17; --teal-ink:#fff7e3; --saffron:#f6c445; --coral:#d9622b; --plum:#a8741a;
+  --display:"Cairo",Tahoma,Arial,sans-serif;
+  --body:"Cairo",Tahoma,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1c140b; --surface:#2a1e11; --ink:#fbefd6; --muted:#c7ad89; --line:#4a3820;
+  --brown:#6b4520; --teal:#f6c445; --teal-ink:#2a1c0b; --saffron:#f6c445; --coral:#ee8048; --plum:#c9922f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1c140b; --surface:#2a1e11; --ink:#fbefd6; --muted:#c7ad89; --line:#4a3820;
+  --brown:#6b4520; --teal:#f6c445; --teal-ink:#2a1c0b; --saffron:#f6c445; --coral:#ee8048; --plum:#c9922f; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;direction:rtl;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.25}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.btn{border:0;border-radius:999px;padding:1rem 2.6rem;background:var(--teal);color:var(--teal-ink);font-weight:700;font-size:1.35rem;font-family:var(--display)}
+.btn:disabled{opacity:.5;cursor:default}
+.muted{color:var(--muted)}
+
+main{max-width:460px;margin:0 auto;padding-block:1.5rem 2.5rem;display:flex;flex-direction:column;align-items:center;gap:1.1rem;text-align:center}
+.brand{font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:1;color:#3d2812;background:var(--saffron);padding:.35rem 1.4rem .55rem;border-radius:999px 999px 999px 24px;box-shadow:0 4px 0 var(--plum)}
+.brand.big{font-size:3.6rem}
+.eyebrow{font-size:.85rem;letter-spacing:.04em;color:var(--muted)}
+main h1{font-size:1.9rem;color:var(--teal);font-weight:800}
+.wheel{position:relative;width:min(88vw,400px);aspect-ratio:1;max-width:100%}
+.wheel canvas{width:100%;height:100%;display:block;transition:transform 5s cubic-bezier(.12,.72,.08,1)}
+.pointer{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:0;height:0;
+  border-left:17px solid transparent;border-right:17px solid transparent;border-top:32px solid var(--coral);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));z-index:2}
+.hub{position:absolute;inset:0;margin:auto;width:20%;height:20%;border-radius:50%;background:var(--bg);
+  border:5px solid var(--saffron);display:grid;place-items:center;font-family:var(--display);font-weight:700;color:var(--teal);font-size:clamp(.85rem,3.6vw,1.1rem)}
+.result{width:100%;background:var(--surface);border:2px solid var(--saffron);border-radius:20px;padding:1.3rem 1.2rem;display:flex;flex-direction:column;gap:.45rem;animation:pop .5s ease-out}
+.result .num{font-size:1rem;color:var(--muted)}
+.result .num b{color:var(--teal);font-variant-numeric:tabular-nums;font-size:1.3rem}
+.result .prize{font-family:var(--display);font-weight:700;font-size:2rem;color:var(--coral);line-height:1.3;overflow-wrap:anywhere}
+@keyframes pop{from{transform:scale(.9);opacity:.4}to{transform:none;opacity:1}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+
+/* Poster */
+#poster{max-width:640px;gap:1.25rem}
+#poster h1{font-size:clamp(2rem,6vw,3.2rem)}
+#poster p{font-size:1.25rem;margin:0}
+.qr-box{background:#fff;padding:16px;border-radius:20px;border:5px solid var(--saffron);width:min(100%,380px,52vh)}
+.qr-box svg{width:100%;height:auto;display:block}
+.link{direction:ltr;font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
+
+/* Party popup */
+#party{position:fixed;inset:0;z-index:45;display:grid;place-items:center;overflow:hidden;
+  background:color-mix(in srgb, var(--ink) 55%, transparent);backdrop-filter:blur(3px);
+  padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.bunting{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;height:70px;pointer-events:none}
+.bunting svg{width:100%;height:100%;display:block}
+.balloon{position:absolute;width:64px;pointer-events:none;animation:float 3.2s ease-in-out infinite}
+.balloon svg{width:100%;height:auto;display:block;overflow:visible}
+.b1{left:4%;top:16%}.b2{left:11%;top:58%;width:52px;animation-delay:-1.2s}.b3{right:4%;top:20%;animation-delay:-.6s}.b4{right:10%;top:62%;width:56px;animation-delay:-2s}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-16px) rotate(4deg)}}
+.party-card{position:relative;z-index:2;width:min(100%,360px);background:var(--surface);border-radius:28px;padding:2.2rem 1.4rem 1.5rem;
+  text-align:center;display:flex;flex-direction:column;gap:.5rem;align-items:center;
+  border:4px solid var(--saffron);box-shadow:0 10px 0 var(--plum),0 24px 50px rgba(0,0,0,.35);animation:popIn .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes popIn{from{transform:scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.party-hat{position:absolute;top:-46px;left:50%;transform:translateX(-50%);width:70px}
+.party-card .big-title{font-family:var(--display);font-weight:800;font-size:2.4rem;line-height:1.1;color:var(--teal)}
+.party-card .pnum{color:var(--muted)}
+.party-card .pnum b{color:var(--teal);font-variant-numeric:tabular-nums;font-size:1.2rem}
+.party-card .pprize{font-family:var(--display);font-weight:700;font-size:2.1rem;line-height:1.25;color:var(--coral);overflow-wrap:anywhere;padding:.3rem .8rem;background:var(--bg);border-radius:14px;border:2px dashed var(--saffron);width:100%}
+.party-card .pnote{font-size:.9rem;color:var(--muted)}
+.party-card .btn{margin-top:.5rem;font-size:1.15rem;padding:.75rem 2rem}
+@media (prefers-reduced-motion:reduce){.balloon,.party-card{animation:none}}
+@media (max-width:420px){.balloon{width:46px}.b2{width:40px}.b4{width:42px}}
+@media (prefers-reduced-motion:reduce){.wheel canvas{transition-duration:.01s}.result{animation:none}}
+</style>
+
+<!-- ============ Phone: the wheel ============ -->
+<main id="play" hidden>
+  <span class="brand" aria-label="زبده">زبده</span>
+  <span class="eyebrow">هدايا موظفين زبده</span>
+  <h1>لِف العجلة واكسب هديتك</h1>
+  <p class="muted" id="hint" style="margin:0">كل رقم على العجلة وراه هدية. لِف مرة واحدة وشوف حظك.</p>
+  <div class="wheel">
+    <div class="pointer" aria-hidden="true"></div>
+    <canvas id="wheel" width="800" height="800" aria-label="عجلة الأرقام"></canvas>
+    <div class="hub" aria-hidden="true">لِف</div>
+  </div>
+  <button class="btn" id="spinBtn" type="button">لِف العجلة</button>
+  <div class="result" id="result" hidden aria-live="polite">
+    <span class="num">العجلة وقفت على رقم <b id="num"></b></span>
+    <span class="muted" id="wonLabel">مبروك! هديتك</span>
+    <span class="prize" id="prize"></span>
+    <span class="muted" id="note" style="font-size:.9rem">ورّي الشاشة دي للمسؤول عن الهدايا عشان تستلم هديتك.</span>
+  </div>
+</main>
+
+<!-- ============ Poster with the QR (#qr) ============ -->
+<main id="poster" hidden>
+  <span class="brand big" aria-label="زبده">زبده</span>
+  <h1>اعمل سكان واكسب هديتك</h1>
+  <p class="muted">افتح كاميرا موبايلك ووجّهها على الكود، والعجلة هتفتحلك</p>
+  <div class="qr-box" id="qrBox"></div>
+  <span class="link" id="link"></span>
+</main>
+<div id="party" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="bunting"><svg viewBox="0 0 1050 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q525 40 1050 6" stroke="#7a6248" stroke-width="2" fill="none"/><path d="M7 9.6 L43 9.6 L25 43.6Z" fill="var(--coral)"/><path d="M57 12.5 L93 12.5 L75 46.5Z" fill="var(--saffron)"/><path d="M107 15.0 L143 15.0 L125 49.0Z" fill="var(--brown)"/><path d="M157 17.3 L193 17.3 L175 51.3Z" fill="var(--plum)"/><path d="M207 19.3 L243 19.3 L225 53.3Z" fill="var(--coral)"/><path d="M257 21.0 L293 21.0 L275 55.0Z" fill="var(--saffron)"/><path d="M307 22.4 L343 22.4 L325 56.4Z" fill="var(--brown)"/><path d="M357 23.4 L393 23.4 L375 57.4Z" fill="var(--plum)"/><path d="M407 24.2 L443 24.2 L425 58.2Z" fill="var(--coral)"/><path d="M457 24.6 L493 24.6 L475 58.6Z" fill="var(--saffron)"/><path d="M507 24.8 L543 24.8 L525 58.8Z" fill="var(--brown)"/><path d="M557 24.6 L593 24.6 L575 58.6Z" fill="var(--plum)"/><path d="M607 24.2 L643 24.2 L625 58.2Z" fill="var(--coral)"/><path d="M657 23.4 L693 23.4 L675 57.4Z" fill="var(--saffron)"/><path d="M707 22.4 L743 22.4 L725 56.4Z" fill="var(--brown)"/><path d="M757 21.0 L793 21.0 L775 55.0Z" fill="var(--plum)"/><path d="M807 19.3 L843 19.3 L825 53.3Z" fill="var(--coral)"/><path d="M857 17.3 L893 17.3 L875 51.3Z" fill="var(--saffron)"/><path d="M907 15.0 L943 15.0 L925 49.0Z" fill="var(--brown)"/><path d="M957 12.5 L993 12.5 L975 46.5Z" fill="var(--plum)"/></svg></div>
+  <div class="balloon b1"><svg viewBox="0 0 60 110" aria-hidden="true"><path d="M30 2C14 2 4 15 4 31c0 19 15 33 26 37 11-4 26-18 26-37C56 15 46 2 30 2z" fill="#d9622b"/><path d="M26 68l4 6 4-6z" fill="#d9622b"/><ellipse cx="20" cy="20" rx="6" ry="9" fill="#fff" opacity=".35"/><path d="M30 74c-6 10 6 16 0 26s4 8 0 10" stroke="#7a6248" stroke-width="1.5" fill="none"/></svg></div>
+  <div class="balloon b2"><svg viewBox="0 0 60 110" aria-hidden="true"><path d="M30 2C14 2 4 15 4 31c0 19 15 33 26 37 11-4 26-18 26-37C56 15 46 2 30 2z" fill="#f6c445"/><path d="M26 68l4 6 4-6z" fill="#f6c445"/><ellipse cx="20" cy="20" rx="6" ry="9" fill="#fff" opacity=".35"/><path d="M30 74c-6 10 6 16 0 26s4 8 0 10" stroke="#7a6248" stroke-width="1.5" fill="none"/></svg></div>
+  <div class="balloon b3"><svg viewBox="0 0 60 110" aria-hidden="true"><path d="M30 2C14 2 4 15 4 31c0 19 15 33 26 37 11-4 26-18 26-37C56 15 46 2 30 2z" fill="#a8741a"/><path d="M26 68l4 6 4-6z" fill="#a8741a"/><ellipse cx="20" cy="20" rx="6" ry="9" fill="#fff" opacity=".35"/><path d="M30 74c-6 10 6 16 0 26s4 8 0 10" stroke="#7a6248" stroke-width="1.5" fill="none"/></svg></div>
+  <div class="balloon b4"><svg viewBox="0 0 60 110" aria-hidden="true"><path d="M30 2C14 2 4 15 4 31c0 19 15 33 26 37 11-4 26-18 26-37C56 15 46 2 30 2z" fill="#e0884a"/><path d="M26 68l4 6 4-6z" fill="#e0884a"/><ellipse cx="20" cy="20" rx="6" ry="9" fill="#fff" opacity=".35"/><path d="M30 74c-6 10 6 16 0 26s4 8 0 10" stroke="#7a6248" stroke-width="1.5" fill="none"/></svg></div>
+  <div class="party-card">
+    <svg class="party-hat" viewBox="0 0 70 70" aria-hidden="true"><path d="M35 4 L60 64 L10 64Z" fill="var(--coral)"/><path d="M22 34 L48 34 M17 48 L53 48" stroke="var(--saffron)" stroke-width="6"/><circle cx="35" cy="6" r="7" fill="var(--saffron)"/></svg>
+    <span class="big-title" id="pTitle">مبروك!</span>
+    <span class="pnum">العجلة وقفت على رقم <b id="pNum"></b></span>
+    <span class="pprize" id="pPrize"></span>
+    <span class="pnote" id="pNote"></span>
+    <button class="btn" id="pClose" type="button">تمام</button>
+  </div>
+</div>
+<canvas id="confetti" hidden></canvas>
+
+<script>
+(function(){
+"use strict";
+const PAGE_URL = "https://mohamnabil0404-creator.github.io/zebda/";
+const GIFTS = [
+  {name:"قهوه من ريفو",qty:3},{name:"ريدبول + شوكولاتة",qty:3},{name:"الغدا عليا يا عسل",qty:2},
+  {name:"معاك اذن ساعتين زياده",qty:2},{name:"ايتم من بلبن",qty:2},{name:"فطارك علينا",qty:3},
+  {name:"مج حراري",qty:2},{name:"300 جنيه هديه",qty:2},{name:"حظ سعيد بس لف كمان مره",qty:1},{name:"يوم اجازه فري",qty:1}];
+const AGAIN = /لف\s*(كمان|تاني)/;
+const COLORS = ["--brown","--saffron","--coral","--plum"];
+const $ = s => document.querySelector(s);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+// Number k on the wheel -> gift. Fixed shuffle (same for every phone), one slot per gift unit.
+const SLOTS = (function(){
+  const pool = []; GIFTS.forEach(g=>{ for(let i=0;i<g.qty;i++) pool.push(g.name); });
+  let seed = 20261128;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for(let i=pool.length-1;i>0;i--){ const j = Math.floor(rnd()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  return pool;
+})();
+const N = SLOTS.length;
+
+function drawWheel(){
+  const c = $("#wheel"), ctx = c.getContext("2d"), R = c.width/2;
+  ctx.clearRect(0,0,c.width,c.height);
+  const fs = N > 30 ? 26 : 38;
+  for(let i=0;i<N;i++){
+    const a0 = -Math.PI/2 + i*2*Math.PI/N, a1 = a0 + 2*Math.PI/N;
+    const ci = (N % 4 === 1 && i === N-1) ? 1 : i % 4;
+    ctx.beginPath(); ctx.moveTo(R,R); ctx.arc(R,R,R-12,a0,a1); ctx.closePath();
+    ctx.fillStyle = css(COLORS[ci]); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = css("--surface"); ctx.stroke();
+    const mid = a0 + Math.PI/N;
+    ctx.save(); ctx.translate(R + Math.cos(mid)*R*0.79, R + Math.sin(mid)*R*0.79); ctx.rotate(mid + Math.PI/2);
+    ctx.fillStyle = (ci===1 || ci===3) ? "#3d2812" : "#fff7e3";
+    ctx.font = "700 "+fs+"px 'Cairo', Tahoma, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(String(i+1), 0, 0); ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(R,R,R-8,0,Math.PI*2); ctx.lineWidth = 15; ctx.strokeStyle = css("--saffron"); ctx.stroke();
+  for(let i=0;i<N;i++){ const a=-Math.PI/2+i*2*Math.PI/N; ctx.beginPath(); ctx.arc(R+Math.cos(a)*(R-8),R+Math.sin(a)*(R-8),6,0,Math.PI*2); ctx.fillStyle="#fff"; ctx.fill(); }
+}
+function confetti(){
+  if(reduced()) return;
+  const c = $("#confetti"); c.hidden = false; const ctx = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = COLORS.map(css), P = [];
+  for(let i=0;i<140;i++) P.push({x:c.width/2,y:c.height*0.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,s:Math.random()*7+4,r:Math.random()*6,c:cols[i%4]});
+  let t = 0;
+  (function step(){
+    ctx.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{ p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += .2;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); ctx.restore(); });
+    if(!$("#party").hidden && t % 6 === 0) for(let i=0;i<4;i++) P.push({x:Math.random()*c.width,y:-10,vx:(Math.random()-.5)*2,vy:Math.random()*2+1,s:Math.random()*7+4,r:Math.random()*6,c:cols[(Math.random()*4)|0]});
+    while(P.length > 400) P.shift();
+    if(++t < 150 || !$("#party").hidden) requestAnimationFrame(step); else { ctx.clearRect(0,0,c.width,c.height); c.hidden = true; }
+  })();
+}
+function rotFor(k, prev){
+  const seg = 360/N, centre = (k-1)*seg + seg/2 + (Math.random()-.5)*seg*0.55;
+  return Math.ceil((prev||0)/360)*360 + 360*6 + (360 - centre);
+}
+
+function startPlay(){
+  $("#play").hidden = false;
+  drawWheel(); if(document.fonts) document.fonts.ready.then(drawWheel);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", drawWheel);
+  const btn = $("#spinBtn"), w = $("#wheel");
+  let rot = 0, busy = false;
+  const popup = (k) => {
+    const g = SLOTS[k-1], again = AGAIN.test(g);
+    $("#pTitle").textContent = again ? "يا خسارة!" : "مبروك!";
+    $("#pNum").textContent = k; $("#pPrize").textContent = g;
+    $("#pNote").textContent = again ? "عندك لفّة كمان. دوس «تمام» ولِف تاني." : "ورّي الشاشة دي للمسؤول عن الهدايا عشان تستلم هديتك.";
+    $("#party").hidden = false; $("#pClose").focus();
+  };
+  $("#pClose").addEventListener("click", ()=>{ $("#party").hidden = true; });
+  addEventListener("keydown", e=>{ if(e.key==="Escape") $("#party").hidden = true; });
+  const show = (k, again) => {
+    const g = SLOTS[k-1];
+    $("#num").textContent = k; $("#prize").textContent = g; $("#result").hidden = false;
+    if(AGAIN.test(g)){ $("#wonLabel").textContent = "يا خسارة!"; $("#note").textContent = "عندك لفّة كمان. دوس «لِف تاني»."; btn.textContent = "لِف تاني"; btn.hidden = false; }
+    else { $("#wonLabel").textContent = "مبروك! هديتك"; $("#note").textContent = "ورّي الشاشة دي للمسؤول عن الهدايا عشان تستلم هديتك."; btn.hidden = true; $("#hint").hidden = true; }
+  };
+  const saved = store.get("zebda-won");
+  if(saved){ w.style.transition = "none"; w.style.transform = "rotate("+saved.rot+"deg)"; show(saved.k); return; }
+  btn.addEventListener("click", () => {
+    if(busy) return; busy = true; btn.disabled = true; $("#result").hidden = true;
+    const k = 1 + crypto.getRandomValues(new Uint32Array(1))[0] % N;
+    rot = rotFor(k, rot);
+    w.style.transform = "rotate("+rot+"deg)";
+    if(!AGAIN.test(SLOTS[k-1])) store.set("zebda-won", {k, rot});
+    setTimeout(()=>{ show(k); popup(k); confetti(); busy = false; btn.disabled = false; }, reduced() ? 250 : 5200);
+  });
+}
+
+function startPoster(){
+  $("#poster").hidden = false;
+  $("#link").textContent = PAGE_URL;
+  const q = qrcode(0,"M"); q.addData(PAGE_URL); q.make();
+  $("#qrBox").innerHTML = q.createSvgTag({cellSize:4, margin:2, scalable:true});
+}
+
+if(location.hash === "#qr") startPoster(); else startPlay();
+addEventListener("hashchange", ()=>location.reload());
+})();
+</script>
+</body></html>
