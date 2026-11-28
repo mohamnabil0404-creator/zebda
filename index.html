@@ -86,7 +86,7 @@ main h1{font-size:1.9rem;color:var(--teal);font-weight:800}
 .party-card .btn{margin-top:.5rem;font-size:1.15rem;padding:.75rem 2rem}
 @media (prefers-reduced-motion:reduce){.balloon,.party-card{animation:none}}
 @media (max-width:420px){.balloon{width:46px}.b2{width:40px}.b4{width:42px}}
-@media (prefers-reduced-motion:reduce){.wheel canvas{transition-duration:.01s}.result{animation:none}}
+@media (prefers-reduced-motion:reduce){.result{animation:none}}
 </style>
 
 <!-- ============ Phone: the wheel ============ -->
@@ -232,7 +232,7 @@ function startPlay(){
     rot = rotFor(k, rot);
     w.style.transform = "rotate("+rot+"deg)";
     if(!TEST && !AGAIN.test(SLOTS[k-1])) store.set("zebda-won", {k, rot});
-    setTimeout(()=>{ show(k); popup(k); confetti(); busy = false; btn.disabled = false; }, reduced() ? 250 : 10200);
+    setTimeout(()=>{ show(k); popup(k); confetti(); busy = false; btn.disabled = false; }, 10200);
   });
 }
 
