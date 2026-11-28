@@ -219,16 +219,18 @@ function startPlay(){
     const g = SLOTS[k-1];
     $("#num").textContent = k; $("#prize").textContent = g; $("#result").hidden = false;
     if(AGAIN.test(g)){ $("#wonLabel").textContent = "يا خسارة!"; $("#note").textContent = "عندك لفّة كمان. دوس «لِف تاني»."; btn.textContent = "لِف تاني"; btn.hidden = false; }
-    else { $("#wonLabel").textContent = "مبروك! هديتك"; $("#note").textContent = "ورّي الشاشة دي للمسؤول عن الهدايا عشان تستلم هديتك."; btn.hidden = true; $("#hint").hidden = true; }
+    else { $("#wonLabel").textContent = "مبروك! هديتك"; $("#note").textContent = "ورّي الشاشة دي للمسؤول عن الهدايا عشان تستلم هديتك."; if(TEST){ btn.textContent = "لِف تاني (تجربة)"; btn.hidden = false; } else { btn.hidden = true; $("#hint").hidden = true; } }
   };
-  const saved = store.get("zebda-won");
+  const TEST = location.hash === "#test";
+  if(TEST){ const t = document.createElement("span"); t.className = "eyebrow"; t.textContent = "وضع التجربة: اللفّة مش بتتسجل"; t.style.cssText = "background:var(--coral);color:#fff;padding:.15rem .8rem;border-radius:999px"; $("#play").prepend(t); }
+  const saved = TEST ? null : store.get("zebda-won");
   if(saved){ w.style.transition = "none"; w.style.transform = "rotate("+saved.rot+"deg)"; show(saved.k); return; }
   btn.addEventListener("click", () => {
     if(busy) return; busy = true; btn.disabled = true; $("#result").hidden = true;
     const k = 1 + crypto.getRandomValues(new Uint32Array(1))[0] % N;
     rot = rotFor(k, rot);
     w.style.transform = "rotate("+rot+"deg)";
-    if(!AGAIN.test(SLOTS[k-1])) store.set("zebda-won", {k, rot});
+    if(!TEST && !AGAIN.test(SLOTS[k-1])) store.set("zebda-won", {k, rot});
     setTimeout(()=>{ show(k); popup(k); confetti(); busy = false; btn.disabled = false; }, reduced() ? 250 : 5200);
   });
 }
@@ -240,6 +242,7 @@ function startPoster(){
   $("#qrBox").innerHTML = q.createSvgTag({cellSize:4, margin:2, scalable:true});
 }
 
+if(location.hash === "#reset"){ try{ localStorage.removeItem("zebda-won"); }catch(e){} history.replaceState(null, "", location.pathname); }
 if(location.hash === "#qr") startPoster(); else startPlay();
 addEventListener("hashchange", ()=>location.reload());
 })();
