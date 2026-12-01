@@ -139,9 +139,9 @@ main h1{font-size:1.9rem;color:var(--teal);font-weight:800}
 "use strict";
 const PAGE_URL = "https://mohamnabil0404-creator.github.io/zebda/";
 const GIFTS = [
-  {name:"قهوه من ريفو",qty:3},{name:"ريدبول + شوكولاتة",qty:3},{name:"الغدا عليا يا عسل",qty:2},
-  {name:"معاك اذن ساعتين زياده",qty:2},{name:"ايتم من بلبن",qty:2},{name:"فطارك علينا",qty:3},
-  {name:"مج حراري",qty:2},{name:"300 جنيه هديه",qty:2},{name:"حظ سعيد بس لف كمان مره",qty:1},{name:"يوم اجازه فري",qty:1}];
+  {name:"قهوه من ريفو",qty:3},{name:"ريدبول + شوكولاتة",qty:5},{name:"الغدا عليا يا عسل",qty:2},
+  {name:"معاك اذن ساعتين زياده",qty:2},{name:"ايتم من بلبن",qty:4},{name:"فطارك علينا",qty:5},
+  {name:"مج حراري",qty:2},{name:"300 جنيه هديه",qty:2},{name:"حظ سعيد بس لف كمان مره",qty:3},{name:"يوم اجازه فري",qty:1}];
 const AGAIN = /لف\s*(كمان|تاني)/;
 const COLORS = ["--saffron","--brown","--gold","--plum"];
 const $ = s => document.querySelector(s);
@@ -216,8 +216,8 @@ function startPlay(){
   };
   $("#pClose").addEventListener("click", ()=>{ $("#party").hidden = true; });
   addEventListener("keydown", e=>{ if(e.key==="Escape") $("#party").hidden = true; });
-  const show = (k, again) => {
-    const g = SLOTS[k-1];
+  const show = (k, name) => {
+    const g = name || SLOTS[k-1];
     $("#num").textContent = k; $("#prize").textContent = g; $("#result").hidden = false;
     if(AGAIN.test(g)){ $("#wonLabel").textContent = "يا خسارة!"; $("#note").textContent = "عندك لفّة كمان. دوس «لِف تاني»."; btn.textContent = "لِف تاني"; btn.hidden = false; }
     else { $("#wonLabel").textContent = "مبروك! هديتك"; $("#note").textContent = "ورّي الشاشة دي للمسؤول عن الهدايا عشان تستلم هديتك."; if(TEST){ btn.textContent = "لِف تاني (تجربة)"; btn.hidden = false; } else { btn.hidden = true; $("#hint").hidden = true; } }
@@ -225,13 +225,13 @@ function startPlay(){
   const TEST = location.hash === "#test";
   if(TEST){ const t = document.createElement("span"); t.className = "eyebrow"; t.textContent = "وضع التجربة: اللفّة مش بتتسجل"; t.style.cssText = "background:var(--saffron);color:#0b0b0b;padding:.15rem .8rem;border-radius:999px"; $("#play").prepend(t); }
   const saved = TEST ? null : store.get("zebda-won");
-  if(saved){ w.style.transition = "none"; w.style.transform = "rotate("+saved.rot+"deg)"; show(saved.k); return; }
+  if(saved){ w.style.transition = "none"; w.style.transform = "rotate("+saved.rot+"deg)"; show(saved.k, saved.g); return; }
   btn.addEventListener("click", () => {
     if(busy) return; busy = true; btn.disabled = true; $("#result").hidden = true;
     const k = 1 + crypto.getRandomValues(new Uint32Array(1))[0] % N;
     const from = rot % 360, to = rotFor(k, from) - (from - from % 360);
     rot = to;
-    if(!TEST && !AGAIN.test(SLOTS[k-1])) store.set("zebda-won", {k, rot: to % 360});
+    if(!TEST && !AGAIN.test(SLOTS[k-1])) store.set("zebda-won", {k, g: SLOTS[k-1], rot: to % 360});
     // Roulette feel: speed falls off smoothly, long slow crawl at the end
     const DUR = 10000, t0 = performance.now(), ease = t => 1 - Math.pow(1 - t, 2.6);
     (function frame(now){
